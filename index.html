@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>English Pro MM</title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Padauk','Myanmar Text',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#1f3b1a;display:flex;justify-content:center;height:100vh}
+.app{width:100%;max-width:480px;height:100vh;display:flex;flex-direction:column;background:#f3df82;background-image:radial-gradient(#e2c857 1px,transparent 1px);background-size:16px 16px;overflow:hidden}
+header{background:linear-gradient(180deg,#f7e695,#e8cf68);border-bottom:3px solid #b5922c;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.t1{font-size:9px;letter-spacing:2px;font-weight:bold;color:#4a3b0c}.t2{font-size:18px;font-weight:900;color:#c92a2a}.t2 span{color:#1864ab}
+.badge{background:#1864ab;color:#fff;font-size:11px;padding:3px 8px;border-radius:12px;font-weight:bold}
+.bar{display:flex;gap:6px;padding:8px 10px 4px}.bar input{flex:1;padding:9px;border-radius:10px;border:2px solid #8c7330;background:#fffdf0;font-size:13px}
+.bar button{background:#2b8a3e;color:#fff;border:none;padding:0 10px;border-radius:10px;font-weight:bold;font-size:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 10px 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:5px 10px;border-radius:16px;background:#fff8dc;border:1.5px solid #8c7330;font-size:12px;font-weight:bold;color:#3b2f08}.chip.on{background:#c92a2a;color:#fff}
+.list{flex:1;overflow-y:auto;padding:4px 10px 20px}
+.card{background:#fffdf2;border:2px solid #8c7330;border-radius:12px;padding:10px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;box-shadow:2px 3px 0 rgba(140,115,48,.35);cursor:pointer}
+.en{font-size:15px;font-weight:900;color:#a61e1e}.bn{font-size:13px;color:#222}.sub{font-size:11px;color:#1864ab;font-weight:bold}
+.lvl{font-size:10px;font-weight:bold;padding:2px 6px;border-radius:6px;background:#e7f5ff;color:#1864ab;border:1px solid #74c0fc}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;z-index:9}.modal.on{display:flex}
+.sheet{width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:#fffdf2;border-top:5px solid #c92a2a;border-radius:18px 18px 0 0;padding:14px}
+.sh{display:flex;justify-content:space-between;border-bottom:2px dashed #d4b24c;padding-bottom:8px}.st{font-size:19px;font-weight:900;color:#c92a2a}
+.x{background:#c92a2a;color:#fff;border:none;width:30px;height:30px;border-radius:50%;font-weight:bold}
+.blk{margin-top:9px;background:#f7ecc0;border-left:4px solid #8c7330;padding:9px;border-radius:8px;font-size:14px;line-height:1.5}
+.blk h4{font-size:11px;color:#7a4b00}.ex{margin-top:6px;background:#e7f5ff;border-left:4px solid #1864ab;padding:8px;border-radius:8px;font-size:13px}
+.mis{margin-top:8px;background:#fff0f0;border-left:4px solid #c92a2a;padding:8px;border-radius:8px;font-size:13px;color:#7a1414;font-weight:bold}
+.btn{margin-top:9px;width:100%;padding:10px;background:#1864ab;color:#fff;border:none;border-radius:9px;font-weight:bold;font-size:14px}
+</style></head><body><div class="app">
+<header><div><div class="t1">TIMES ENGLISH COMPANION</div><div class="t2">ENG<span>LI</span>SH PRO</div></div><div class="badge" id="badge">A1–B2</div></header>
+<div class="bar"><input id="q" placeholder="စကားလုံး / စကားပုံ / ဆင်တူယိုးမှား ရှာပါ..." oninput="flt()"><button onclick="load10k()">+5000</button></div>
+<div class="chips" id="chips">
+<div class="chip on" onclick="sc('All',this)">📚 အားလုံး</div>
+<div class="chip" onclick="sc('A1-B2',this)">🔤 A1–B2</div>
+<div class="chip" onclick="sc('Confusable',this)">⚖️ ဆင်တူယိုးမှား</div>
+<div class="chip" onclick="sc('Proverb',this)">🦉 စကားပုံ</div>
+<div class="chip" onclick="sc('Collocation',this)">🔗 စကားတွဲ</div>
+<div class="chip" onclick="sc('Idiom',this)">🎨 Idioms</div>
+<div class="chip" onclick="sc('Grammar',this)">✍️ သဒ္ဒါ</div>
+<div class="chip" onclick="sc('5000',this)">📦 5000+ စကားလုံး</div>
+</div>
+<div class="list" id="list"></div></div>
+<div class="modal" id="det" onclick="if(event.target==this)this.classList.remove('on')"><div class="sheet" id="detB"></div></div>
+<script>
+const K={
+the:["ထို / အဲဒီ / သတ်မှတ်ချက် (Article)","Used before a noun to specify a particular person or thing."],
+and:["နှင့် / နဲ့ (Conjunction)","Used to connect words, phrases, or clauses."],
+for:["အတွက် / သို့ (Preposition)","Intended to be given to or used by someone."],
+hi:["မင်္ဂလာပါ (Greeting)","Used as a friendly greeting."],
+hello:["မင်္ဂလာပါ (Greeting)","Used as a greeting when meeting someone."],
+a:["တစ် / တစ်ခု (Article)","Used before singular countable nouns."],
+an:["တစ် / တစ်ခု (Article)","Used before vowel sounds."],
+i:["ကျွန်တော် / ငါ (Pronoun)","Used by a speaker to refer to himself."],
+you:["မင်း / သင် / ခင်ဗျား (Pronoun)","Used to refer to the person being addressed."],
+he:["သူ (ယောက်ျား) (Pronoun)","Used to refer to a male person."],
+she:["သူမ (မိန်းမ) (Pronoun)","Used to refer to a female person."],
+it:["အဲဒါ / ၎င်း (Pronoun)","Used to refer to a thing or animal."],
+we:["ကျွန်တော်တို့ (Pronoun)","Used to refer to the speaker and others."],
+they:["သူတို့ (Pronoun)","Used to refer to two or more people or things."],
+this:["ဒါ / ဤ (Pronoun/Determiner)","Used to identify a specific person or thing close by."],
+that:["ဟို / အဲဒါ (Pronoun/Determiner)","Used to identify a specific person or thing at a distance."],
+is:["ဖြစ်သည် / ရှိသည် (Verb)","Third person singular present of be."],
+are:["ဖြစ်ကြသည် / ရှိကြသည် (Verb)","Present plural of be."],
+was:["ဖြစ်ခဲ့သည် (Verb)","Past tense of be (singular)."],
+were:["ဖြစ်ခဲ့ကြသည် (Verb)","Past tense of be (plural)."],
+yes:["ဟုတ်ကဲ့ / ဟုတ်တယ်","Used to give an affirmative response."],
+no:["မဟုတ်ဘူး / မ","Used to give a negative response."],
+book:["စာအုပ်","A written or printed work consisting of pages."],
+apple:["ပန်းသီး","A round fruit with red or green skin."],
+water:["ရေ","A transparent, odorless liquid."],
+food:["အစားအစာ","Any nutritious substance that people eat."],
+good:["ကောင်းသော","To be desired or approved of."],
+bad:["ဆိုးသော / မကောင်းသော","Of poor quality or a low standard."],
+love:["ချစ်ခြင်း / ချစ်သည်","An intense feeling of deep affection."],
+time:["အချိန် / ကာလ","The indefinite continued progress of existence."],
+people:["လူများ","Human beings in general."],
+day:["နေ့ / ရက်","A period of twenty-four hours."],
+man:["ယောက်ျား / လူ","An adult male human being."],
+woman:["မိန်းမ / အမျိုးသမီး","An adult female human being."],
+child:["ကလေး","A young human being."],
+school:["ကျောင်း","An institution for educating children."],
+home:["အိမ်","The place where one lives."],
+work:["အလုပ် / လုပ်သည်","Activity involving mental or physical effort."],
+money:["ပိုက်ဆံ / ငွေ","A current medium of exchange."]
+};
+const D=[
+{e:"achieve / reach / accomplish",b:"အောင်မြင်သည် / ရောက်ရှိသည် / ပြီးမြောက်သည်",c:"Confusable",l:"B1",i:"🏆",d:"Achieve=ကြိုးစားပြီးပန်းတိုင်ရောက်ခြင်း။ Reach=နေရာ/အဆင့်ရောက်ခြင်း။ Accomplish=တာဝန်အပြီးသတ်ဆောင်ရွက်ခြင်း။",u:"achieve a goal / reach a place / accomplish a mission",x:[["You can achieve your dreams.","ကြိုးစားရင် အိပ်မက်တွေကို အောင်မြင်နိုင်ပါတယ်။"],["We reached the airport on time.","ကျွန်တော်တို့ လေဆိပ်ကို အချိန်မီရောက်ခဲ့တယ်။"]],m:"Achieve a place မသုံးရပါ။ နေရာရောက်ဖို့ Reach သုံးပါ။"},
+{e:"affect vs. effect",b:"သက်ရောက်စေသည် vs. အကျိုးသက်ရောက်မှု",c:"Confusable",l:"B1",i:"⚖️",d:"Affect (Verb)=သက်ရောက်စေခြင်း။ Effect (Noun)=အကျိုးသက်ရောက်မှု။",u:"Affect + Object / have an effect on + Object",x:[["Lack of sleep can affect your health.","အိပ်ရေးပျက်ခြင်းက ကျန်းမာရေးကို သက်ရောက်စေနိုင်တယ်။"]],m:"The weather effected me မဟုတ်ဘဲ affected me ဖြစ်ရမည်။"},
+{e:"accept vs. except",b:"လက်ခံသည် vs. မှလွဲ၍",c:"Confusable",l:"A2",i:"🤝",d:"Accept (Verb)=လက်ခံခြင်း။ Except (Prep)=မှလွဲ၍။",u:"accept an offer / everyone except me",x:[["I accept your invitation.","မင်းရဲ့ ဖိတ်ကြားမှုကို ငါလက်ခံတယ်။"],["Everyone came except Tom.","Tom မှလွဲရင် လူတိုင်းလာကြတယ်။"]],m:"အသံထွက်တူပေမယ့် အဓိပ္ပာယ်လုံးဝကွဲပြားသည်။"},
+{e:"advice vs. advise",b:"အကြံဉာဏ် vs. အကြံပေးသည်",c:"Confusable",l:"A2",i:"💡",d:"Advice (Noun)=အကြံဉာဏ်။ Advise (Verb)=အကြံပေးခြင်း။",u:"give advice / advise someone to do",x:[["Let me give you a piece of advice.","မင်းကို အကြံဉာဏ်တစ်ခုပေးပါရစေ။"],["The doctor advised him to rest.","ဆရာဝန်က သူ့ကို အနားယူဖို့အကြံပေးခဲ့တယ်။"]],m:"Advices လို့မသုံးရပါ။ Advice သည် uncountable noun ဖြစ်သည်။"},
+{e:"make vs. do",b:"ဖန်တီးသည် vs. လုပ်ဆောင်သည်",c:"Collocation",l:"A1",i:"🔗",d:"Make=အသစ်ဖန်တီးခြင်း/ရလဒ်ထွက်စေခြင်း (make coffee, make a mistake)။ Do=လုပ်ဆောင်မှု/တာဝန် (do homework, do your best)။",u:"make a decision / do a favor",x:[["Don't make a noise in the library.","စာကြည့်တိုက်ထဲမှာ ဆူညံသံမလုပ်ပါနဲ့။"],["You should do your homework carefully.","အိမ်စာကို သေချာလုပ်သင့်တယ်။"]],m:"Do a mistake မဟုတ်ဘဲ Make a mistake သုံးရမည်။"},
+{e:"say vs. tell",b:"ပြောသည် vs. တစ်စုံတစ်ယောက်ကို ပြောပြသည်",c:"Confusable",l:"A1",i:"💬",d:"Say + something (to somebody)။ Tell + somebody + something။",u:"say hello / tell me the truth",x:[["He said that he was tired.","သူပင်ပန်းနေတယ်လို့ပြောခဲ့တယ်။"],["Please tell me your name.","ကျေးဇူးပြုပြီး မင်းနာမည်ကိုပြောပြပါ။"]],m:"Tell that မဟုတ်ဘဲ Tell me that သို့မဟုတ် Say that သုံးရမည်။"},
+{e:"borrow vs. lend",b:"ချေးယူသည် vs. ချေးပေးသည်",c:"Confusable",l:"A2",i:"💵",d:"Borrow=ကိုယ်က ချေးယူခြင်း (from)။ Lend=ကိုယ်က ချေးပေးခြင်း (to)။",u:"borrow money from / lend money to",x:[["Can I borrow your pen?","သင့်ဖောင်တိန်ကို ချေးလို့ရမလား။"],["He lent me his car.","သူသူ့ကားကို ကျွန်တော့်ကို ချေးပေးခဲ့တယ်။"]],m:"Can you borrow me money မဟုတ်ဘဲ lend me money သုံးပါ။"},
+{e:"lie vs. lay",b:"အိပ်သည်/မုသားပြောသည် vs. ချထားသည်",c:"Confusable",l:"B2",i:"🛏️",d:"Lie(အိပ်)-lie/lay/lain (obj မလို)။ Lie(မုသား)-lie/lied/lied။ Lay(ချထား)-lay/laid/laid (obj လို)။",u:"lie on the bed / lay the book on the table",x:[["The dog is lying under the table.","ခွေးက စားပွဲအောက်မှာအိပ်နေတယ်။"],["She laid the baby on the bed.","သူမက ကလေးကို ကုတင်ပေါ်ချထားခဲ့တယ်။"]],m:"Past tense lay ကို lie ရဲ့ past လို့မှားယူပြီး obj မပါဘဲမသုံးပါနဲ့။"},
+{e:"Practice makes perfect.",b:"လေ့ကျင့်ခြင်းက ကျွမ်းကျင်စေသည်။",c:"Proverb",l:"A2",i:"🦉",d:"ထပ်ခါတလဲလဲ လေ့ကျင့်လေလေ ပိုကျွမ်းကျင်လာလေပဲ။",u:"စာသင်ယူခြင်း၊ အားကစား၊ စကားပြောစသည့်နေရာတွင်သုံးသည်။",x:[["Practice makes perfect when learning English.","အင်္ဂလိပ်စာသင်ရာမှာ လေ့ကျင့်ခြင်းက ကျွမ်းကျင်စေပါတယ်။"]],m:"Practice (n) / Practise (v) ကွာခြားချက်ကိုသတိထားပါ။"},
+{e:"Actions speak louder than words.",b:"လုပ်ရပ်သည် စကားထက် ပိုခိုင်မာသည်။",c:"Proverb",l:"B1",i:"🦉",d:"နှုတ်နဲ့ပြောနေတာထက် အမှန်တကယ်လုပ်ပြီးတဲ့လုပ်ရပ်ကသာ ပိုယုံကြည်စိတ်ချရကြောင်းဖော်ပြသည်။",u:"ကတိပေးပြီးမလုပ်ဆောင်သူများကို သွယ်ဝိုက်သွန်သင်ရာတွင်သုံးသည်။",x:[["He promised to help, but actions speak louder than words.","သူကကူညီမယ်လို့ကတိပေးခဲ့တယ်၊ ဒါပေမယ့် လုပ်ရပ်ကစကားထက်ပိုအရေးကြီးတယ်။"]],m:"Words ကို singular မဟုတ်ဘဲ plural words သုံးရမည်။"},
+{e:"Every cloud has a silver lining.",b:"အခက်အခဲတိုင်းမှာ ကောင်းမွန်တဲ့အခွင့်အလမ်းရှိတယ်။",c:"Proverb",l:"B1",i:"🦉",d:"ဆိုးရွားနေတဲ့အခြေအနေတွေမှာတောင် နောက်ကွယ်မှာ မျှော်လင့်ချက်နဲ့ကောင်းမွန်မှုတစ်ခုအမြဲရှိနေတယ်။",u:"စိတ်ဓာတ်ကျနေသူကို အားပေးရာတွင်သုံးသည်။",x:[["I lost my job, but every cloud has a silver lining.","အလုပ်ပြုတ်သွားတယ်၊ ဒါပေမယ့် အခက်အခဲတိုင်းမှာ ကောင်းတဲ့အချက်ရှိတယ်လို့ယူဆတယ်။"]],m:"Silver lining ကို မျှော်လင့်ချက်အလင်းရောင်ဟုယူဆပါ။"},
+{e:"Better late than never.",b:"နောက်ကျသည်ဖြစ်စေ မလုပ်ဘဲနေသည်ထက်ပိုကောင်းသည်။",c:"Proverb",l:"A2",i:"🦉",d:"အလုပ်တစ်ခုကို အချိန်မီမလုပ်နိုင်ခဲ့လို့နောက်ကျသွားတာတောင် လုံးဝမလုပ်ဘဲမနေဘဲ အခုမှဖြစ်ဖြစ်လုပ်ဆောင်တာကပိုကောင်းသည်။",u:"နောက်ကျပြီးမှလုပ်ဆောင်သူကို အားပေးသည့်အခါသုံးသည်။",x:[["I started learning English at 40, but better late than never.","အသက်၄၀မှာ အင်္ဂလိပ်စာစသင်ဖြစ်တယ်၊ ဒါပေမယ့် မလုပ်ဘဲနေတာထက် နောက်ကျတာကပိုကောင်းပါတယ်။"]],m:"Never နောက်မှာ verb ထပ်မထည့်ပါနဲ့။"},
+{e:"pay attention to",b:"ဂရုတစိုက် အာရုံစိုက်သည်",c:"Collocation",l:"A2",i:"🔗",d:"Attention ရှေ့မှာ pay သုံးပြီး နောက်မှာ to လိုက်ရသည်။",u:"pay attention to + Noun / V-ing",x:[["Please pay attention to the teacher.","ဆရာမကို ဂရုတစိုက်နားထောင်ပါ။"]],m:"Pay attention on မဟုတ်ဘဲ to သုံးရမည်။"},
+{e:"heavy rain / strong wind",b:"မိုးသည်းထန်သည် / လေပြင်းတိုက်သည်",c:"Collocation",l:"A2",i:"🌧️",d:"မိုးအတွက် heavy rain၊ လေအတွက် strong wind သုံးသည်။ big rain / heavy wind မသုံးပါ။",u:"heavy rain / heavy traffic / strong wind",x:[["We couldn't go out because of the heavy rain.","မိုးသည်းထန်တာကြောင့် အပြင်မထွက်နိုင်ခဲ့ဘူး။"]],m:"Big rain သည် မြန်မာလို မိုးကြီးမှလွှမ်းမိုးထားသောအမှားဖြစ်သည်။ Heavy rain သုံးပါ။"},
+{e:"the apple of my eye",b:"အလွန်ချစ်မြတ်နိုးရသူ",c:"Idiom",l:"B1",i:"🍎👁️",d:"မျက်စိထဲကပန်းသီးလို အလွန်တန်ဖိုးထားချစ်မြတ်နိုးရသူကို ခိုင်းနှိုင်းသည်။",u:"be the apple of somebody's eye",x:[["His youngest daughter is the apple of his eye.","သူ့ရဲ့အငယ်ဆုံးသမီးလေးက သူ့အတွက် အလွန်ချစ်မြတ်နိုးရသူပါ။"]],m:"စာလုံးတိုက်ရိုက် မျက်လုံးထဲကပန်းသီးလို့ မပြန်ပါနဲ့။"},
+{e:"a black sheep",b:"မျိုးရိုးပျက်သူ / အုပ်စုထဲမှာကွဲပြားနေသူ",c:"Idiom",l:"B1",i:"🐑⚫",d:"သိုးအုပ်ထဲမှာ အနက်ရောင်သိုးတစ်ကောင်ကွဲပြားသလို မိသားစု/အဖွဲ့ထဲမှာ ဂုဏ်သိက္ခာကျဆင်းစေတဲ့ကွဲပြားသူကိုခေါ်သည်။",u:"be the black sheep of the family",x:[["He is considered the black sheep of the family.","သူက မိသားစုရဲ့မျိုးရိုးပျက်သူအဖြစ်သတ်မှတ်ခံရတယ်။"]],m:"ရိုးရိုးသိုးနက်ကြီးကိုဆိုလိုခြင်းမဟုတ်ပါ။"},
+{e:"a white elephant",b:"ထိန်းသိမ်းရခက်သော ဝန်ထုပ်ဝန်ပိုး",c:"Idiom",l:"B2",i:"🐘⚪",d:"ဆင်ဖြူတော်သည် တန်ဖိုးကြီးပြီးမြင့်မြတ်သော်လည်း ထိန်းသိမ်းရကုန်ကျပြီး စွန့်ပစ်မရတဲ့ ဒုက္ခပေးပစ္စည်း/အဆောက်အအုံ။",u:"become a white elephant",x:[["That huge stadium turned into a white elephant.","အဲဒီအားကစားကွင်းကြီးက ထိန်းသိမ်းရခက်တဲ့ဝန်ထုပ်ဝန်ပိုးဖြစ်သွားခဲ့တယ်။"]],m:"တန်ဖိုးရှိတဲ့အရာလို့မထင်ပါနဲ့၊ ပိုက်ဆံကုန်ပြီးအသုံးမကျတဲ့ဝန်ထုပ်ကိုဆိုလိုသည်။"},
+{e:"a bad egg",b:"လူဆိုး / ယုတ်မာသူ",c:"Idiom",l:"B1",i:"🥚😈",d:"ကြက်ဥခွဲကြည့်လိုက်တာပုပ်နေသလို အပေါ်ယံကြည့်ကောင်းပေမယ့် အတွင်းစိတ်ယုတ်မာတဲ့လူ။",u:"be a bad egg",x:[["Don't trust him; he is a bad egg.","သူ့ကိုမယုံပါနဲ့၊ သူကလူဆိုးပါ။"]],m:"စား၍မရသောကြက်ဥပုပ်ကိုဆိုလိုခြင်းမဟုတ်ပါ။"},
+{e:"a cat burglar",b:"ခေါင်မိုးတက်ခိုးသူ",c:"Idiom",l:"B2",i:"🐱🥷",d:"ကြောင်လို ညင်သာစွာ ခေါင်မိုးကနေတက်ပြီးခိုးယူတတ်သူ။",u:"catch a cat burglar",x:[["The police finally caught the cat burglar.","ရဲတပ်ဖွဲ့က ခေါင်မိုးတက်ခိုးသူကို နောက်ဆုံးတော့ဖမ်းမိခဲ့တယ်။"]],m:"ကြောင်ကိုခိုးတဲ့သူမဟုတ်ပါ။"},
+{e:"a comb of bananas",b:"ငှက်ပျောဖီး",c:"Idiom",l:"A2",i:"🍌🍴",d:"ငှက်ပျောသီးတစ်ဖီးလုံးကို ဘီးပုံစံတွဲနေတဲ့အတွက် a comb of bananas သုံးသည်။",u:"a comb of bananas / a bunch of bananas",x:[["Mother bought a comb of bananas.","အမေက ငှက်ပျောဖီးတစ်ဖီးဝယ်ခဲ့တယ်။"]],m:"Comb က ဆံထိုးဘီးလည်းဖြစ်နိုင်သည်။"},
+{e:"XXXIX = 39 (Roman Numerals)",b:"ရောမဂဏန်း ၃၉",c:"Idiom",l:"A1",i:"🏛️🔢",d:"X=10 (သုံးခုဆို30)၊ IX=9 (10 ရှေ့က1 နုတ်)။ စုစုပေါင်း 39။",u:"I=1,V=5,X=10,L=50,C=100,D=500,M=1000",x:[["Chapter XXXIX means Chapter 39.","အခန်း XXXIX ဆိုတာ အခန်း၃၉ ကိုဆိုလိုတယ်။"]],m:"ရှေ့ကဂဏန်းငယ်ရင်နုတ်သည်၊ နောက်ကဆိုရင်ပေါင်းသည်။"},
+{e:"break the ice",b:"စကားစပြောရန် တောင့်တင်းမှုကို ဖြေလျှော့သည်",c:"Idiom",l:"B1",i:"🧊🔨",d:"မရင်းနှီးသေးတဲ့လူတွေကြားမှာ တောင့်တင်းနေတဲ့အခြေအနေကို ချိုးဖျက်ပြီး စတင်ပြောဆိုဆက်ဆံစေခြင်း။",u:"break the ice with a joke",x:[["He told a funny story to break the ice.","သူက တောင့်တင်းမှုကိုဖြေလျှော့ဖို့ ရယ်စရာပုံပြင်လေးပြောခဲ့တယ်။"]],m:"ရေခဲကိုတကယ်ခွဲခြင်းမဟုတ်ပါ။"},
+{e:"once in a blue moon",b:"အလွန်ရှားပါးစွာ",c:"Idiom",l:"B1",i:"🌕🔵",d:"အလွန်တော်တဆရှားရှားပါးပါးဖြစ်တတ်တဲ့အရာကိုဆိုလိုသည်။",u:"happen once in a blue moon",x:[["My brother visits us once in a blue moon.","ငါ့အစ်ကိုက ငါတို့ဆီကို အလွန်ရှားရှားပါးပါးပဲလာလည်တယ်။"]],m:"လနီ/လပြာကို တကယ်မြင်ရခြင်းမဟုတ်ပါ။"},
+{e:"in / on / at (အချိန်၊ နေရာ)",b:"in=အတွင်း/ကြီးမားသောနေရာ၊ on=အပေါ်/မျက်နှာပြင်၊ at=အတိအကျနေရာ",c:"Confusable",l:"A1",i:"📍",d:"In=နှစ်/လ/ရာသီ/ကြီးမားသောနေရာ (in 2025, in May, in Yangon)။ On=ရက်/ရက်စွဲ/မျက်နှာပြင် (on Monday, on the table)။ At=နာရီ/တိကျသောနေရာ (at 7 AM, at the door)။",u:"in Yangon / on Monday / at 7 o'clock",x:[["I was born in May.","ကျွန်တော် မေလမှာ မွေးတယ်။"],["We will meet at the station at 5 PM.","ညနေ ၅ နာရီမှာ ဘူတာရုံမှာ တွေ့ကြမယ်။"]],m:"'On 7 o'clock' မဟုတ်ဘဲ 'At 7 o'clock' သုံးရမည်။"},
+{e:"Present Simple vs. Continuous",b:"A1–A2 ကာလနှစ်ခုကွာခြားချက်",c:"Grammar",l:"A1",i:"✍️",d:"Present Simple=နေ့စဉ်လုပ်ရိုးလုပ်စဉ်၊ အမှန်တရား။ Continuous=အခုလက်ရှိဖြစ်နေဆဲ။",u:"He plays football every Sunday. / He is playing now.",x:[["Water boils at 100°C.","ရေက၁၀၀ ဒီဂရီမှာဆူသည်။"],["I am boiling water for tea.","ငါလက်ဖက်ရည်ဖျော်ဖို့ ရေတည်နေတယ်။"]],m:"State verbs (know, like, want) ကို -ing နဲ့မသုံးပါနဲ့။"},
+{e:"Present Perfect vs. Past Simple",b:"A2–B1 အဓိကကွာခြားချက်",c:"Grammar",l:"A2",i:"✍️",d:"Past Simple=S+V2 (yesterday, last year)။ Present Perfect=have/has+V3 (just, already, yet, since, for)။",u:"I saw him yesterday. / I have seen him before.",x:[["She went to London last month.","သူမပြီးခဲ့တဲ့လက လန်ဒန်ကိုသွားခဲ့တယ်။"],["She has gone to London.","သူမလန်ဒန်ကိုသွားနေပြီ။"]],m:"Yesterday ပါရင် Present Perfect မသုံးရပါ။"},
+{e:"Passive Voice",b:"ကြိယာပုံစံ ခံရသူကို အဓိကထားပြောခြင်း",c:"Grammar",l:"B1",i:"✍️",d:"Passive: O + be (am/is/are/was/were/been) + V3 (+ by S)။",u:"English is spoken all over the world.",x:[["This bridge was built in 1990.","ဒီတံတားကို၁၉၉၀ ခုနှစ်မှာတည်ဆောက်ခဲ့တယ်။"]],m:"Be verb ကို tense နဲ့ကိုက်အောင်ပြောင်းရမည်။"},
+{e:"Conditionals (If clauses)",b:"အခြေအနေပြဝါကျများ",c:"Grammar",l:"B1",i:"✍️",d:"Zero=If+Present,Present။ First=If+Present,will+V1။ Second=If+Past,would+V1။ Third=If+had+V3,would have+V3။",u:"If it rains, I will stay home.",x:[["If I had studied harder, I would have passed.","ပိုကြိုးစားခဲ့ရင် စာမေးပွဲအောင်ခဲ့မှာပဲ။"]],m:"Second Conditional မှာ If I were ကို ပိုသုံးသည်။"},
+{e:"Relative Clauses",b:"နာမ်ကိုရှင်းပြသော ဝါကျအပိုအပိုင်း",c:"Grammar",l:"B2",i:"✍️",d:"Who=လူ။ Which=အရာ။ That=လူ/အရာ။ Whose=ပိုင်ဆိုင်မှု။",u:"The man who lives next door is a doctor.",x:[["This is the book that I bought yesterday.","ဒါက မနေ့ကငါဝယ်ခဲ့တဲ့စာအုပ်ပဲ။"]],m:"Comma ပါတဲ့ Non-defining clause မှာ that မသုံးရပါ။"}
+];
+if(!localStorage.v2){localStorage.removeItem('cache');localStorage.v2='1';}
+let BW=JSON.parse(localStorage.bw||'[]'),CACHE=JSON.parse(localStorage.cache||'{}'),cat='All';
+if(BW.length)document.getElementById('badge').textContent=BW.length+' Words';
+function sc(c,el){cat=c;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));el.classList.add('on');flt();}
+function flt(){
+ const q=document.getElementById('q').value.trim().toLowerCase();
+ const L=document.getElementById('list');
+ if(cat==='5000'){
+  const ws=BW.filter(w=>w.includes(q)).slice(0,150);
+  L.innerHTML=ws.length?ws.map(w=>`<div class="card" onclick="openBW('${w}')"><div><div class="en">${w}</div><div class="sub">Tap ➔ အဓိပ္ပာယ်နှင့် အသေးစိတ်ကြည့်ရန်</div></div><span>➔</span></div>`).join(''):'<div style="padding:20px;text-align:center;font-weight:bold">အပေါ်က +5000 ကိုနှိပ်ပြီး စကားလုံးများရယူပါ</div>';
+  return;
+ }
+ const F=D.filter(x=>(cat==='All'||x.c===cat)&&(x.e.toLowerCase().includes(q)||x.b.includes(q)));
+ L.innerHTML=F.map(x=>`<div class="card" onclick="op(${D.indexOf(x)})"><div><div class="en">${x.i} ${x.e}</div><div class="bn">${x.b}</div><div class="sub">${x.c}</div></div><span class="lvl">${x.l}</span></div>`).join('');
+}
+function op(i){
+ const x=D[i];
+ document.getElementById('detB').innerHTML=`<div class="sh"><div><div class="st">${x.i} ${x.e}</div><div class="sub">${x.l} | ${x.c}</div></div><button class="x" onclick="document.getElementById('det').classList.remove('on')">✕</button></div>
+ <div class="blk"><h4>မြန်မာအဓိပ္ပာယ်</h4><b>${x.b}</b></div>
+ <div class="blk"><h4>ဘာကဘာ / ရှင်းလင်းချက်</h4>${x.d}</div>
+ <div class="blk"><h4>အသုံးပြုပုံ</h4><b style="color:#1864ab">${x.u}</b></div>
+ <div class="blk" style="background:#eef8ee;border-left-color:#2b8a3e"><h4>ဥပမာများ</h4>${x.x.map(e=>`<div class="ex"><b>${e[0]}</b><br>➔ ${e[1]}</div>`).join('')}</div>
+ <div class="mis">⚠️ ${x.m}</div>
+ <button class="btn" onclick="sp('${x.e.replace(/'/g,"\\'")}')">🔊 အသံထွက်နားထောင်မည်</button>`;
+ document.getElementById('det').classList.add('on');
+}
+function sp(t){if('speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.88;speechSynthesis.speak(u);}}
+function load10k(){
+ const b=document.getElementById('badge');b.textContent='ဒေါင်းလုဒ်လုပ်နေသည်...';
+ fetch('https://raw.githubusercontent.com/first20hours/google-10000-english/master/google-10000-english.txt')
+ .then(r=>r.text()).then(t=>{BW=[...new Set(t.split(/\s+/).filter(w=>w.length>2))];localStorage.bw=JSON.stringify(BW);b.textContent=BW.length+' Words';alert('စကားလုံး '+BW.length+' ခု ရယူပြီးပါပြီ! 5000+ Chip ကိုနှိပ်ပါ');})
+ .catch(()=>{b.textContent='Error';alert('အင်တာနက်လိုအပ်ပါသည်');});
+}
+function gtx(w){
+ return fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=my&dt=t&q='+encodeURIComponent(w))
+ .then(r=>r.json()).then(d=>d&&d[0]&&d[0][0]?d[0][0][0]:'').catch(()=>'');
+}
+function pickDef(dict){
+ if(!dict||!dict[0]||!dict[0].meanings)return{ipa:'',def:'',ex:''};
+ const ipa=dict[0].phonetic||(dict[0].phonetics&&dict[0].phonetics[0]?dict[0].phonetics[0].text:'');
+ const pref=['noun','verb','adjective','adverb'];
+ let m=dict[0].meanings.find(x=>pref.includes(x.partOfSpeech))||dict[0].meanings[0];
+ const df=m.definitions[0];
+ return{ipa,def:`(${m.partOfSpeech}) ${df.definition}`,ex:df.example||''};
+}
+function openBW(w){
+ document.getElementById('detB').innerHTML=`<div class="sh"><div class="st">${w}</div><button class="x" onclick="document.getElementById('det').classList.remove('on')">✕</button></div><div class="blk">⏳ အဓိပ္ပာယ်နှင့် အသေးစိတ် ရှာဖွေနေသည်...</div>`;
+ document.getElementById('det').classList.add('on');
+ const wk=w.toLowerCase();
+ if(CACHE[wk]){showBW(wk,CACHE[wk]);return;}
+ if(K[wk]){
+  const obj={bn:K[wk][0],ipa:'',def:K[wk][1],ex:''};
+  CACHE[wk]=obj;localStorage.cache=JSON.stringify(CACHE);showBW(wk,obj);return;
+ }
+ Promise.all([
+  fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(wk)).then(r=>r.ok?r.json():null).catch(()=>null),
+  gtx(wk)
+ ]).then(([dict,bn1])=>{
+  const p=pickDef(dict);
+  const bn=bn1||'(မြန်မာပြန် မရပါ)';
+  const obj={bn,ipa:p.ipa,def:p.def,ex:p.ex};
+  CACHE[wk]=obj;localStorage.cache=JSON.stringify(CACHE);showBW(wk,obj);
+ }).catch(()=>{
+  gtx(wk).then(bn=>{
+   const obj={bn:bn||'အင်တာနက်မရှိပါ',ipa:'',def:'',ex:''};
+   CACHE[wk]=obj;localStorage.cache=JSON.stringify(CACHE);showBW(wk,obj);
+  });
+ });
+}
+function showBW(w,o){
+ document.getElementById('detB').innerHTML=`<div class="sh"><div><div class="st">${w}</div><div class="sub">${o.ipa||''}</div></div><button class="x" onclick="document.getElementById('det').classList.remove('on')">✕</button></div>
+ <div class="blk"><h4>မြန်မာအဓိပ္ပာယ်</h4><b>${o.bn}</b></div>
+ <div class="blk"><h4>English Definition</h4>${o.def||'-'}</div>
+ ${o.ex?`<div class="blk" style="background:#eef8ee"><h4>Example</h4>${o.ex}</div>`:''}
+ <button class="btn" onclick="sp('${w}')">🔊 အသံထွက်နားထောင်မည်</button>`;
+}
+flt();
+</script></body></html>
