@@ -9,22 +9,42 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - run: |
+      - name: Install Gradle
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q -d /opt/gradle gradle-8.7-bin.zip
+          echo "/opt/gradle/gradle-8.7/bin" >> $GITHUB_PATH
+      - name: Setup Android SDK
+        run: |
+          mkdir -p $HOME/android-sdk/cmdline-tools
+          cd $HOME/android-sdk/cmdline-tools
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O tools.zip
+          unzip -q tools.zip
+          mv cmdline-tools latest
+          rm tools.zip
+          export ANDROID_HOME=$HOME/android-sdk
+          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      - name: Prepare Project
+        run: |
+          export ANDROID_HOME=$HOME/android-sdk
           mkdir -p app/src/main/assets
           cp index.html app/src/main/assets/
           mkdir -p app/src/main/java/com/mm/englishpro
           cat > app/src/main/AndroidManifest.xml << 'XML'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.mm.englishpro">
-            <uses-permission android:name="android.permission.INTERNET"/>
-            <application android:label="English Pro MM" android:theme="@android:style/Theme.NoTitleBar">
-              <activity android:name=".MainActivity" android:exported="true">
-                <intent-filter>
-                  <action android:name="android.intent.action.MAIN"/>
-                  <category android:name="android.intent.category.LAUNCHER"/>
-                </intent-filter>
-              </activity>
-            </application>
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+              package="com.mm.englishpro">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application android:label="English Pro MM">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
           </manifest>
           XML
           cat > app/src/main/java/com/mm/englishpro/MainActivity.java << 'JAVA'
@@ -32,34 +52,61 @@ jobs:
           import android.app.Activity;
           import android.os.Bundle;
           import android.webkit.WebView;
+          import android.webkit.WebSettings;
           public class MainActivity extends Activity {
-            @Override protected void onCreate(Bundle b) {
-              super.onCreate(b);
-              WebView w = new WebView(this);
-              w.getSettings().setJavaScriptEnabled(true);
-              w.getSettings().setDomStorageEnabled(true);
-              w.loadUrl("file:///android_asset/index.html");
-              setContentView(w);
-            }
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WebView w = new WebView(this);
+                  WebSettings s = w.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  w.loadUrl("file:///android_asset/index.html");
+                  setContentView(w);
+              }
           }
           JAVA
-          cat > app/build.gradle << 'GRADLE'
-          plugins { id 'com.android.application' }
-          android {
-            namespace 'com.mm.englishpro'
-            compileSdk 34
-            defaultConfig {
-              applicationId "com.mm.englishpro"
-              minSdk 24
-              targetSdk 34
-              versionCode 1
-              versionName "1.0"
-            }
+          cat > build.gradle << 'GRADLE'
+          buildscript {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+              dependencies {
+                  classpath 'com.android.tools.build:gradle:8.4.0'
+              }
+          }
+          allprojects {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
           }
           GRADLE
-          echo "include ':app'" > settings.gradle
+          cat > app/build.gradle << 'GRADLE'
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.mm.englishpro'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.mm.englishpro"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+          }
+          GRADLE
+          cat > settings.gradle << 'GRADLE'
+          include ':app'
+          GRADLE
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-      - run: gradle assembleDebug
+      - name: Build APK
+        run: |
+          export ANDROID_HOME=$HOME/android-sdk
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: english-pro-apk
